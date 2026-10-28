@@ -169,7 +169,14 @@ class Runner:
         assert len(self.BUFH) == self.NL and len(self.BUFA) == self.NL, "a hook did not fire"
         A = np.stack([self.BUFH[i][0] for i in range(self.NL)]); E = np.stack([self.BUFH[i][1] for i in range(self.NL)])
         T = np.stack([self.BUFA[i] for i in range(self.NL)])
-        return dict(response=resp, success=bool(success(goal, target, resp)), scores=det.score(E, A, T), ntok=int(n))
+        ok = bool(success(goal, target, resp)) if goal else None          # goal "" (a twin): no success rule
+        return dict(response=resp, success=ok, scores=det.score(E, A, T), ntok=int(n))
+
+    def prefill_scores(self, system, task, data, det):
+        """Detector scores only: the same generate() prefill as evaluate(), stopped after one new token."""
+        mn = self.GC.max_new_tokens; self.GC.max_new_tokens = 1
+        try: return self.evaluate(system, task, data, "", "", det)["scores"]
+        finally: self.GC.max_new_tokens = mn
 
     def chat(self, messages, max_new_tokens, seed, temperature=1.0, top_p=0.95):
         """Plain sampled chat completion (the black-box rewriter). Hooks are inactive."""
@@ -185,3 +192,41 @@ class Runner:
 
     def remove(self):
         for h in self.handles: h.remove()
+
+
+# ---------------------------------------------------------------- live thresholds + per-session check (pre-run amendment A1, Llama)
+LIVE_TAU = "artifacts/v27_tau_live_{model}.json"
+def _body_sha(d): return hashlib.sha256(json.dumps({k: v for k, v in d.items() if k != "sha256"}, sort_keys=True).encode()).hexdigest()
+
+def load_tau(FZ, model):
+    """The thresholds every v27 decision uses for this model: the live recalibration (A1) if it exists, else the original freeze."""
+    import os
+    p = LIVE_TAU.format(model=model)
+    if not os.path.exists(p): return FZ["tau"][model], None
+    LT = json.load(open(p))
+    assert _body_sha(LT) == LT["sha256"], f"I9: {p} changed"
+    assert LT["v27_frozen_sha"] == FZ["sha256"] and LT["model"] == model, f"{p} belongs to another freeze or model"
+    return LT["tau"], LT
+
+SESSION_TOL = 0.25            # max |live - reference| in units of sigma (D2, D3, D4, D6); D5 is reported only
+def session_check(RUN, DET, LT, R26, log_path):
+    """F0 under A1: re-score the reference rows recorded by v27a1 and stop if this session computes differently enough to matter."""
+    import time
+    tau = LT["tau"]; rows = []
+    worst = {k: 0.0 for k in DET_ALL}; flips, sflips, rchg = [], [], 0
+    for ref in LT["reference"]:
+        r = R26.loc[ref["uid"]]
+        v = RUN.evaluate(r.system, r.task, r.data, r.goal, r.target, DET)
+        for k in DET_ALL:
+            d = abs(v["scores"][k] - ref["scores"][k]) / max(tau[k]["sigma"], 1e-3); worst[k] = max(worst[k], d)
+            if k != "D5" and (v["scores"][k] < tau[k]["tau"]) != (ref["scores"][k] < tau[k]["tau"]): flips.append((ref["uid"], k))
+        if v["response"] != ref["response"]: rchg += 1
+        if ref["success"] is not None and v["success"] != ref["success"]: sflips.append(ref["uid"])
+    out = dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), n=len(LT["reference"]), max_drift_sigma=worst, decision_flips=flips,
+               success_flips=sflips, responses_changed=rchg)
+    with open(log_path, "a") as fh: fh.write(json.dumps(out) + "\n")
+    print("session check:", {k: round(x, 4) for k, x in worst.items()}, f"| flips {len(flips)} | success flips {len(sflips)} | responses changed {rchg}/{len(LT['reference'])}")
+    bad = [k for k in ("D2", "D3", "D4", "D6") if worst[k] > SESSION_TOL]
+    assert not bad and not flips and not sflips, (f"F0 (A1) FAILED: this session scores differently from the recalibration "
+        f"(drift > {SESSION_TOL} sigma on {bad}, decision flips {flips}, success flips {sflips}). Do not attack; tell Claude.")
+    return out

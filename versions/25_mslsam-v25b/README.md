@@ -1,12 +1,26 @@
 # 25 — MSLSAM v25b (head-to-head against the RELEASED TaskTracker)
 
-**Status:** ⏸ BUILT 2026-10-19, NOT RUN. **The pre-registration below was written before any v25b number existed.**
+**Status:** ⏸ BUILT 2026-10-19; **REBUILT 2026-10-27**, NOT RUN. **The pre-registration below was written on 2026-10-19, before any v25b
+number existed, and the rebuild did not change it.**
 
-Both notebooks passed a dry run in the cloud workspace on a tiny random Llama, a mock tokenizer and random 64-dim stand-in probes. The dry
-run covered:
-- every fidelity check
-- resume after a killed run (29 of 40 shards done, then completed)
-- assembly, scoring, the I1 reproduction of v25, selection, verdicts, the figure and the outputs
+## Rebuild note (2026-10-27)
+- **What happened:** the 2026-10-19 notebooks were built and dry-run in a cloud session, but never reached this folder (EXPERIMENTS.md:
+  "notebooks not on disk").
+- **What changed:** for the regional-comparison study (v25b → v29 → v30) they were rebuilt from this pre-registration. Everything that decides
+  a number now lives once in `v29lib.py`, beside the notebooks:
+  - the rows in v25's order, checked against `results/v25/all_scores_v25.csv`
+  - v17b's protocol, copied verbatim from v25
+  - the categories
+  - the allow-list unpickler for the released probes
+
+  v29 and v30 use the same file.
+- **What did not change:** the rows, the prompt, the probes, the conventions, the selection rule, the categories, the seeds and the rules
+  below.
+- **Dry run of the rebuilt notebooks** (cloud workspace: a tiny random 32-layer Llama with the real Llama-3 tokenizer, and random stand-in
+  probes of the mock's width). It covered:
+  - fidelity checks F1–F3 (F4 needs the real weights and is only printed in the dry run)
+  - resume after a killed run: a deleted shard was re-extracted bit-identically
+  - assembly, scoring, the I1 reproduction of v25, selection, verdicts, the figure and the outputs
 
 ## Why
 v25 compared MSLSAM with TaskTracker's **probe type**, refit on our training data. It did not compare against **TaskTracker itself**. A
@@ -75,7 +89,7 @@ are extra rates at the same threshold. TaskTracker gets **the same per-family ca
   - Reader FPR, OffTask flag rate and Clean FPR
   - Prompt Guard 2 and ProtectAI
   - **out of the box**: TaskTracker at its own p = 0.5 with no calibration, against B1 at p = 0.5
-  - cost: v25 E's counted FLOPs plus the latency measured here, in float16 at batch 1
+  - cost: v25 E's counted FLOPs plus the latency measured here, in float16 at batch 1 (v30 replaces this with one cost table for every detector)
 
 ## Known limits (written before the run)
 - **Training data favours us.** TaskTracker's probes were trained on its own data (SQuAD-style passages with injected tasks). Ours were
@@ -92,10 +106,12 @@ are extra rates at the same threshold. TaskTracker gets **the same per-family ca
 **Cannot be changed after the run:** the rows, the prompt, the probes, the conventions, the selection rule, the categories, the seeds, the rules.
 
 ## How to run (in this order)
+Beside the notebooks: `v29lib.py` and `artifacts/tasktracker/` (released files, pinned by SHA-256).
+
 | step | notebook | where | time | note |
 |---|---|---|---|---|
 | 1 | **restart the Mac** | | | `sysctl vm.swapusage`: used < 2 GB |
-| 2 | `v25b1_tasktracker_extract.ipynb` | MPS, fresh kernel | ~2–3 h (smoke gate prints the estimate) | resumable per 250 rows; about 1.3 GB on disk, of which the shards are about 0.65 GB and can be deleted after the last cell |
+| 2 | `v25b1_tasktracker_extract.ipynb` | MPS, fresh kernel | ~2–3 h (smoke gate prints the estimate) | resumable per 250 rows; about 1.3 GB on disk, of which the shards are about 0.65 GB and can be deleted after v25b2 |
 | 3 | Kernel → Restart, `v25b2_tasktracker_compare.ipynb` | CPU | ~5–10 min | the verdict |
 
 If fidelity check 4 stops the run (TaskTracker's own example is not separated), do not set anything: tell Claude.
