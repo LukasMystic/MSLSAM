@@ -1,0 +1,16 @@
+{
+ "model": "meta-llama/Llama-3.1-8B-Instruct",
+ "dtype": "float16",
+ "layer_id": 13,
+ "rows": 8641,
+ "dry": 0,
+ "readme_example": [
+  0.9273666658492379,
+  0.006567236704665111
+ ],
+ "ms_median": 969.875732421875,
+ "tokens_median": 379.0,
+ "torch": "2.5.1",
+ "transformers": "5.3.0",
+ "finished": "2026-11-11 03:21"
+}

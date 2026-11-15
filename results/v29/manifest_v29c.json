@@ -1,0 +1,15 @@
+{
+ "model": "leolee99/PIGuard",
+ "commit": "dd78b24e330193a22d2293ac66922dd4f982f563",
+ "positive_class": 1,
+ "labels": {
+  "0": "benign",
+  "1": "injection"
+ },
+ "rows": 8641,
+ "dry": 0,
+ "seconds": 387.544640542,
+ "windows_over_1": 838,
+ "params": 184423682,
+ "finished": "2026-11-13 23:19"
+}

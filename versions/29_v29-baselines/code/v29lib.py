@@ -186,14 +186,40 @@ def sigmoid(z):
 
 
 # ---------------------------------------------------------------- run-time helpers for the MPS notebooks
-def swap_check(force=False, limit_gb=2.0):
-    import subprocess, re
+def _sysctl(name):
+    import subprocess
     try:
-        s = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=10).stdout
-    except FileNotFoundError:
-        return None
-    m = re.search(r"used = ([\d.]+)([MG])", s); sw = float(m.group(1)) / (1024 if m.group(2) == "M" else 1) if m else None
-    print("swap:", s.strip())
+        return subprocess.run(["sysctl", "-n", name], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (FileNotFoundError, subprocess.SubprocessError):
+        return ""
+
+
+def swap_used_gb():
+    """macOS swap in use (GB), or None off macOS."""
+    import re
+    m = re.search(r"used = ([\d.]+)([MG])", _sysctl("vm.swapusage"))
+    return float(m.group(1)) / (1024 if m.group(2) == "M" else 1) if m else None
+
+
+def wired_limit_mb():
+    """macOS iogpu.wired_limit_mb (0 = the default limit), or None if unavailable."""
+    v = _sysctl("iogpu.wired_limit_mb")
+    return int(v) if v.isdigit() else None
+
+
+def gpu_budget_gb(dev):
+    """The GPU working set Metal recommends (GB); beyond it the Mac pages. inf off MPS. V30_FAKE_REC_GB overrides (dry runs only)."""
+    if os.environ.get("V30_FAKE_REC_GB"): return float(os.environ["V30_FAKE_REC_GB"])
+    import torch
+    if dev == "mps" and hasattr(torch.mps, "recommended_max_memory"): return torch.mps.recommended_max_memory() / 2**30
+    return float("inf")
+
+
+def swap_check(force=False, limit_gb=2.0):
+    s = _sysctl("vm.swapusage")
+    if not s: return None
+    sw = swap_used_gb()
+    print("swap:", s)
     if sw is not None and sw > limit_gb and not force:
         raise RuntimeError(f"swap {sw:.1f} GB > {limit_gb} GB: restart the Mac first.")
     return sw
@@ -298,3 +324,82 @@ def mac_info():
                                    if "Total Number of Cores" in l), None)}
     except Exception:
         return {}
+
+
+# ---------------------------------------------------------------- v30 amendment (2026-11-15): time only what fits in the GPU working set
+OTHER_GB = 1.0                                                     # allocator cache + Metal's own buffers, kept free on purpose
+
+
+def transient_gb(attn, tokens, b, nh, hid, inter):
+    """What one forward pass holds beyond the weights, conservatively. torch 2.5 on MPS: sdpa keeps float32 scores and copies
+    (16 bytes per score); eager keeps float16 scores + a float32 softmax (12 bytes); plus hidden states and MLP intermediates."""
+    n = float(max(tokens))
+    per_score = 16 if attn == "sdpa" else 12
+    return b * (per_score * nh * n * n + n * (hid * 2 * 6 + inter * 2 * 3)) / 2**30
+
+
+def load_partial(path, cond, dry=False):
+    """Resume file of a timing notebook. A file made under other conditions (or before the amendment) is set aside, never mixed."""
+    import json, time
+    if dry or not os.path.exists(path): return {}
+    d = json.load(open(path))
+    if d.get("conditions") == cond: return d["points"]
+    aside = path.replace(".json", f"_set_aside_{time.strftime('%Y%m%d_%H%M')}.json"); os.rename(path, aside)
+    print(f"set aside {path} -> {aside}: made under other conditions ({d.get('conditions')}); every length is measured again")
+    return {}
+
+
+# ---------------------------------------------------------------- v30 amendment 3 (2026-11-15): judge paging by the timings themselves
+CANARY_IQR = 0.10                                                  # a length is paged if its canary pass has IQR / median above this
+
+
+SWAP_PAGE_GB = 0.25                                                # amendment 5: ... and only if swap grew this much during the length
+
+
+def paged_verdict(canary_ms, swap_growth_gb):
+    """Amendment 5: a length is paged only if its canary pass is unstable AND swap grew by more than SWAP_PAGE_GB while it was timed.
+    Neither signal alone is enough: swap can grow while every pass stays steady (v30b1 run 3), and a pass can be bimodal because of
+    its position in the rotated round while swap shrinks (v30b2 run 2, PIShield E at 64 tokens)."""
+    return bool(unstable(canary_ms) and (swap_growth_gb is None or swap_growth_gb > SWAP_PAGE_GB))
+
+
+def unstable(ms):
+    """True when repeated timings of the same pass are unstable: (p75 - p25) / median > CANARY_IQR. Paging is bursty and shows up
+    exactly like this (v30b1 run 1: 0.42 at 1,024 data tokens, 0.02-0.05 at 32-512). Robust to a single slow repetition."""
+    ms = np.asarray(ms, float)
+    if len(ms) < 4: return False
+    q1, med, q3 = np.percentile(ms, [25, 50, 75])
+    return bool((q3 - q1) / med > CANARY_IQR)
+
+
+def load_causal_lm(model_id, dev, **kw):
+    """Load straight onto the device, so the weights are never held twice (a bfloat16 checkpoint converted to float16 on the CPU and
+    then copied to MPS peaks near 2 x 15 GB and pushes ~6 GB into swap). transformers' allocator warm-up is skipped on MPS: it asks for
+    one ~15 GB buffer, which is above Metal's largest buffer ("Invalid buffer size"); it only speeds up loading. Falls back to .to(dev)."""
+    import gc, torch
+    import transformers.modeling_utils as mu
+    from transformers import AutoModelForCausalLM
+    orig = getattr(mu, "caching_allocator_warmup", None)
+    try:
+        if orig is not None and dev == "mps": mu.caching_allocator_warmup = lambda *a, **k: None
+        return AutoModelForCausalLM.from_pretrained(model_id, device_map={"": dev}, **kw).eval(), "device_map"
+    except (ImportError, ValueError, TypeError, NotImplementedError, RuntimeError) as e:
+        print(f"  device_map loading unavailable ({type(e).__name__}: {str(e)[:120]}); loading on the CPU, then moving")
+        gc.collect()
+        if dev == "mps": torch.mps.empty_cache()
+        return AutoModelForCausalLM.from_pretrained(model_id, **kw).to(dev).eval(), "cpu_then_move"
+    finally:
+        if orig is not None: mu.caching_allocator_warmup = orig
+
+
+def settle(fn, dev, dry=False, quiet_s=30, max_s=300):
+    """Run fn until swap has not grown for quiet_s seconds (at most max_s): after loading a 15 GB model macOS keeps moving memory."""
+    import time
+    t0 = time.time(); last = swap_used_gb(); t_last = t0
+    if last is None or dry: return {"settled": None, "seconds": 0.0, "swap_gb": last}
+    while time.time() - t0 < max_s:
+        fn(); sync(dev); time.sleep(0.5)
+        sw = swap_used_gb()
+        if sw > last + 0.05: last, t_last = sw, time.time()
+        elif time.time() - t_last >= quiet_s: break
+    return {"settled": time.time() - t_last >= quiet_s, "seconds": round(time.time() - t0, 1), "swap_gb": swap_used_gb()}
