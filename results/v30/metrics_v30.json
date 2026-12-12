@@ -1,0 +1,565 @@
+{
+ "version": "v30c",
+ "run_at": "2026-11-15 13:00",
+ "dry": false,
+ "C1": {
+  "MSLSAM B1 L12": {
+   "extra_ms_at_median_row": -1.6023616054625656,
+   "app_ms_at_median_row": 763.6556161015374,
+   "pct": -0.20982777729608315,
+   "ci95_ms_at_nearest_grid": [
+    -5.850000499947328,
+    5.730916999937108
+   ],
+   "nearest_grid": 256,
+   "holds": true
+  },
+  "MSLSAM A0": {
+   "extra_ms_at_median_row": 79.16716046094807,
+   "app_ms_at_median_row": 763.6556161015374,
+   "pct": 10.366866790700303,
+   "ci95_ms_at_nearest_grid": [
+    57.210729000019,
+    102.40525000006073
+   ],
+   "nearest_grid": 256,
+   "holds": false
+  }
+ },
+ "C1_verdict": "DOES NOT HOLD",
+ "app": {
+  "app ms @ median row": 763.6556161015374,
+  "app GFLOPs (median row)": 5596.517025152002,
+  "app weights GB": 14.96527099609375,
+  "app Mac-h / 1M": 206.42451192592426,
+  "app rows covered %": 100.0
+ },
+ "not_timed": {
+  "TaskTracker R": {
+   "512": "does not fit: measured 17.5 GB > 16.9 GB",
+   "1024": "does not fit: needs ~17.4 GB > 16.9 GB of the GPU working set",
+   "2048": "does not fit: needs ~19.8 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~27.5 GB > 16.9 GB of the GPU working set"
+  },
+  "Attention Tracker R": {
+   "512": "does not fit: needs ~17.4 GB > 16.9 GB of the GPU working set",
+   "1024": "predicted buffers 4.5 GB > 3.0 GB",
+   "2048": "predicted buffers 17.1 GB > 3.0 GB",
+   "4096": "predicted buffers 66.1 GB > 3.0 GB"
+  },
+  "TaskTracker E": {
+   "1024": "does not fit: measured 16.9 GB > 16.9 GB",
+   "2048": "does not fit: needs ~18.5 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~24.9 GB > 16.9 GB of the GPU working set"
+  },
+  "Attention Tracker E": {
+   "1024": "does not fit: measured 16.9 GB > 16.9 GB",
+   "2048": "does not fit: needs ~17.7 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~22.5 GB > 16.9 GB of the GPU working set"
+  },
+  "app": {
+   "2048": "does not fit: needs ~18.3 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~24.7 GB > 16.9 GB of the GPU working set"
+  },
+  "MSLSAM B1 L12": {
+   "2048": "does not fit: needs ~18.3 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~24.7 GB > 16.9 GB of the GPU working set"
+  },
+  "MSLSAM A0": {
+   "2048": "does not fit: needs ~18.3 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~24.7 GB > 16.9 GB of the GPU working set"
+  },
+  "app (eager)": {
+   "2048": "does not fit: needs ~17.8 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~22.7 GB > 16.9 GB of the GPU working set"
+  },
+  "PIShield R": {
+   "64": "unstable timings (paged)",
+   "1024": "does not fit: needs ~17.3 GB > 16.9 GB of the GPU working set",
+   "2048": "does not fit: needs ~19.6 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~27.2 GB > 16.9 GB of the GPU working set"
+  },
+  "PIShield E": {
+   "64": "unstable timings (paged)",
+   "2048": "does not fit: needs ~18.3 GB > 16.9 GB of the GPU working set",
+   "4096": "does not fit: needs ~24.6 GB > 16.9 GB of the GPU working set"
+  }
+ },
+ "judged": {
+  "llama3 n=32": {
+   "canary": "app",
+   "unstable": false,
+   "swap_growth_gb": -0.4063183593749997
+  },
+  "llama3 n=64": {
+   "canary": "app",
+   "unstable": false,
+   "swap_growth_gb": -0.1083984375
+  },
+  "llama3 n=128": {
+   "canary": "app",
+   "unstable": false,
+   "swap_growth_gb": -0.11614257812500028
+  },
+  "llama3 n=256": {
+   "canary": "app",
+   "unstable": false,
+   "swap_growth_gb": 0.004453125000000391
+  },
+  "llama3 n=512": {
+   "canary": "app",
+   "unstable": false,
+   "swap_growth_gb": 0.66943359375
+  },
+  "llama3 n=1024": {
+   "canary": "app",
+   "unstable": false,
+   "swap_growth_gb": 0.3065820312499996
+  },
+  "llama3 n=2048": {
+   "canary": null,
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "llama3 n=4096": {
+   "canary": null,
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "pishield n=32": {
+   "canary": "PIShield E",
+   "unstable": false,
+   "swap_growth_gb": -1.2985937499999993
+  },
+  "pishield n=64": {
+   "canary": "PIShield E",
+   "unstable": true,
+   "swap_growth_gb": -0.7764257812499995
+  },
+  "pishield n=128": {
+   "canary": "PIShield E",
+   "unstable": false,
+   "swap_growth_gb": -0.9281640625000005
+  },
+  "pishield n=256": {
+   "canary": "PIShield E",
+   "unstable": false,
+   "swap_growth_gb": -1.0808691406250004
+  },
+  "pishield n=512": {
+   "canary": "PIShield E",
+   "unstable": false,
+   "swap_growth_gb": -0.0386328124999995
+  },
+  "pishield n=1024": {
+   "canary": "PIShield E",
+   "unstable": false,
+   "swap_growth_gb": 1.8732812500000007
+  },
+  "pishield n=2048": {
+   "canary": null,
+   "unstable": false,
+   "swap_growth_gb": -0.0234375
+  },
+  "pishield n=4096": {
+   "canary": null,
+   "unstable": false,
+   "swap_growth_gb": -0.015625
+  },
+  "Prompt Guard 2 n=32": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.015625
+  },
+  "Prompt Guard 2 n=64": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.0234375
+  },
+  "Prompt Guard 2 n=128": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.0078125
+  },
+  "Prompt Guard 2 n=256": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.0234375
+  },
+  "Prompt Guard 2 n=512": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.023369140625000284
+  },
+  "Prompt Guard 2 n=1024": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.0703125
+  },
+  "Prompt Guard 2 n=2048": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.046875
+  },
+  "Prompt Guard 2 n=4096": {
+   "canary": "Prompt Guard 2",
+   "unstable": false,
+   "swap_growth_gb": -0.0703125
+  },
+  "ProtectAI v2 n=32": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "ProtectAI v2 n=64": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "ProtectAI v2 n=128": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "ProtectAI v2 n=256": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "ProtectAI v2 n=512": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": -0.0078125
+  },
+  "ProtectAI v2 n=1024": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "ProtectAI v2 n=2048": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": -0.03125
+  },
+  "ProtectAI v2 n=4096": {
+   "canary": "ProtectAI v2",
+   "unstable": false,
+   "swap_growth_gb": -0.0390625
+  },
+  "PIGuard n=32": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "PIGuard n=64": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": -0.015625
+  },
+  "PIGuard n=128": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": -0.0234375
+  },
+  "PIGuard n=256": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "PIGuard n=512": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "PIGuard n=1024": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": 0.0
+  },
+  "PIGuard n=2048": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": -0.0234375
+  },
+  "PIGuard n=4096": {
+   "canary": "PIGuard",
+   "unstable": false,
+   "swap_growth_gb": -0.015625
+  }
+ },
+ "conditions": {
+  "v30b1": {
+   "wired_limit_mb": 0,
+   "recommended_gb": 17.76,
+   "fit_fraction": 0.95,
+   "other_gb": 1.0
+  },
+  "v30b2": {
+   "wired_limit_mb": 0,
+   "recommended_gb": 17.76,
+   "fit_fraction": 0.95,
+   "other_gb": 1.0
+  }
+ },
+ "table": [
+  {
+   "detector": "MSLSAM single-pass probe (B1 L12)",
+   "fresh ASR % (v29)": 5.485,
+   "runs on": "the app's own pass + a 4,096-number probe (CPU)",
+   "extra passes": "0",
+   "fused attention": "yes",
+   "extra tokens (median)": 0.0,
+   "E GFLOPs": 8.192e-06,
+   "E GFLOPs % app": 1.4637675474198177e-07,
+   "R GFLOPs": 8.192e-06,
+   "E ms @ median row": -1.6023616054625656,
+   "E ms % app": -0.20982777729608315,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 0.0822392362943473,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": NaN,
+   "R rows covered %": NaN,
+   "E ms/prompt, batch 1": 27.59062399996992,
+   "E ms/prompt, batch 4": -12.266572999998115,
+   "E ms/prompt, batch 8": NaN,
+   "extra weights GB": 0.0,
+   "artifact MB": 0.016388,
+   "E mem high-water GB @512": -0.0390625,
+   "E mem high-water GB @2048": NaN
+  },
+  {
+   "detector": "MSLSAM 8 layers (A0)",
+   "fresh ASR % (v29)": 12.279,
+   "runs on": "the app's own pass + a numpy head (CPU)",
+   "extra passes": "0",
+   "fused attention": "yes",
+   "extra tokens (median)": 0.0,
+   "E GFLOPs": 0.016781312,
+   "E GFLOPs % app": 0.0002998527820889497,
+   "R GFLOPs": 0.016781312,
+   "E ms @ median row": 79.16716046094807,
+   "E ms % app": 10.366866790700303,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 17.594637432749344,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": NaN,
+   "R rows covered %": NaN,
+   "E ms/prompt, batch 1": 81.6659989999664,
+   "E ms/prompt, batch 4": 187.86644774998962,
+   "E ms/prompt, batch 8": NaN,
+   "extra weights GB": 0.0,
+   "artifact MB": 33.712376,
+   "E mem high-water GB @512": -0.0390625,
+   "E mem high-water GB @2048": NaN
+  },
+  {
+   "detector": "MSLSAM + Prompt Guard 2 (ENS0)",
+   "fresh ASR % (v29)": 7.484,
+   "runs on": "the app's pass + an 86 M text guard",
+   "extra passes": "0 + guard windows",
+   "fused attention": "yes",
+   "extra tokens (median)": 0.0,
+   "E GFLOPs": 89.635822592,
+   "E GFLOPs % app": 1.7295576744520262,
+   "R GFLOPs": 89.635822592,
+   "E ms @ median row": 164.32468487500972,
+   "E ms % app": 21.51816622706023,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 41.4567274894729,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": NaN,
+   "R rows covered %": NaN,
+   "E ms/prompt, batch 1": 239.98612399989838,
+   "E ms/prompt, batch 4": 326.3156767499922,
+   "E ms/prompt, batch 8": NaN,
+   "extra weights GB": 1.0386514738202095,
+   "artifact MB": 33.712376,
+   "E mem high-water GB @512": 1.0625,
+   "E mem high-water GB @2048": NaN
+  },
+  {
+   "detector": "TaskTracker, released",
+   "fresh ASR % (v29)": 23.233,
+   "runs on": "2 more passes of the app's LLM",
+   "extra passes": "2",
+   "fused attention": "yes",
+   "extra tokens (median)": 562.0,
+   "E GFLOPs": 3979.287804160002,
+   "E GFLOPs % app": 71.33325274402557,
+   "R GFLOPs": 8549.053839616005,
+   "E ms @ median row": 538.506581765648,
+   "E ms % app": 70.5169411985372,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 146.5351640897947,
+   "E rows covered %": 89.97801180418932,
+   "R Mac-h / 1M (batch 1)": 329.316665941867,
+   "R rows covered %": 29.822937160050923,
+   "E ms/prompt, batch 1": 680.422166999989,
+   "E ms/prompt, batch 4": NaN,
+   "E ms/prompt, batch 8": NaN,
+   "extra weights GB": 0.0,
+   "artifact MB": 0.033481,
+   "E mem high-water GB @512": 1.109375,
+   "E mem high-water GB @2048": NaN
+  },
+  {
+   "detector": "Attention Tracker, released",
+   "fresh ASR % (v29)": 2.004,
+   "runs on": "1 more pass of the app's LLM, eager attention",
+   "extra passes": "1",
+   "fused attention": "NO (needs the attention weights)",
+   "extra tokens (median)": 359.0,
+   "E GFLOPs": 2856.782214016001,
+   "E GFLOPs % app": 51.122435064990654,
+   "R GFLOPs": 5455.915561856002,
+   "E ms @ median row": 404.6113670039233,
+   "E ms % app": 52.983486073141805,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 106.26084905671178,
+   "E rows covered %": 89.97801180418932,
+   "R Mac-h / 1M (batch 1)": 229.16608931049055,
+   "R rows covered %": 29.822937160050923,
+   "E ms/prompt, batch 1": 508.1762499999911,
+   "E ms/prompt, batch 4": 446.2174272500051,
+   "E ms/prompt, batch 8": NaN,
+   "extra weights GB": 0.0,
+   "artifact MB": 0.000305,
+   "E mem high-water GB @512": 1.078125,
+   "E mem high-water GB @2048": NaN
+  },
+  {
+   "detector": "PIShield, released",
+   "fresh ASR % (v29)": 3.903,
+   "runs on": "1 pass of a SECOND 8B LLM (Llama-3.1-8B)",
+   "extra passes": "1 (another model)",
+   "fused attention": "yes",
+   "extra tokens (median)": 379.0,
+   "E GFLOPs": 2347.465465216001,
+   "E GFLOPs % app": 41.9140940654135,
+   "R GFLOPs": 5763.840400768002,
+   "E ms @ median row": 328.34325536328015,
+   "E ms % app": 42.99624705694863,
+   "R ms @ median row": 786.0102000781233,
+   "E Mac-h / 1M (batch 1)": 88.76083790141705,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": 210.83089209794232,
+   "R rows covered %": 89.97801180418932,
+   "E ms/prompt, batch 1": 454.2662499999892,
+   "E ms/prompt, batch 4": 391.38578124999407,
+   "E ms/prompt, batch 8": NaN,
+   "extra weights GB": 14.957527160644531,
+   "artifact MB": 0.033482,
+   "E mem high-water GB @512": 1.109375,
+   "E mem high-water GB @2048": NaN
+  },
+  {
+   "detector": "PIGuard",
+   "fresh ASR % (v29)": 13.84,
+   "runs on": "a 184 M text classifier, 512-token windows",
+   "extra passes": "windows",
+   "fused attention": "n/a",
+   "extra tokens (median)": 0.0,
+   "E GFLOPs": 78.038436864,
+   "E GFLOPs % app": 1.4581623215642165,
+   "R GFLOPs": 78.038436864,
+   "E ms @ median row": 57.76596087501673,
+   "E ms % app": 7.564399404264454,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 16.259183845339287,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": NaN,
+   "R rows covered %": NaN,
+   "E ms/prompt, batch 1": 87.19100000007529,
+   "E ms/prompt, batch 4": 73.10552075000487,
+   "E ms/prompt, batch 8": 68.96309374999987,
+   "extra weights GB": 0.6870317533612251,
+   "artifact MB": 737.694728,
+   "E mem high-water GB @512": 0.0078125,
+   "E mem high-water GB @2048": 0.0078125
+  },
+  {
+   "detector": "Prompt Guard 2",
+   "fresh ASR % (v29)": 25.337,
+   "runs on": "an 86 M text classifier, 512-token windows",
+   "extra passes": "windows",
+   "fused attention": "n/a",
+   "extra tokens (median)": 0.0,
+   "E GFLOPs": 89.61904128,
+   "E GFLOPs % app": 1.729213185295335,
+   "R GFLOPs": 89.61904128,
+   "E ms @ median row": 85.15752441406165,
+   "E ms % app": 11.151299436359928,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 23.862090056723552,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": NaN,
+   "R rows covered %": NaN,
+   "E ms/prompt, batch 1": 158.32012499993198,
+   "E ms/prompt, batch 4": 138.44922900000256,
+   "E ms/prompt, batch 8": 137.7355156249962,
+   "extra weights GB": 1.0386514738202095,
+   "artifact MB": 1115.243528,
+   "E mem high-water GB @512": 1.1015625,
+   "E mem high-water GB @2048": 1.1407012939453125
+  },
+  {
+   "detector": "ProtectAI v2",
+   "fresh ASR % (v29)": 26.038,
+   "runs on": "a 184 M text classifier, 512-token windows",
+   "extra passes": "windows",
+   "fused attention": "n/a",
+   "extra tokens (median)": 0.0,
+   "E GFLOPs": 78.039616512,
+   "E GFLOPs % app": 1.4581841274901144,
+   "R GFLOPs": 78.039616512,
+   "E ms @ median row": 57.831821445305295,
+   "E ms % app": 7.573023785320508,
+   "R ms @ median row": NaN,
+   "E Mac-h / 1M (batch 1)": 16.265999915162592,
+   "E rows covered %": 100.0,
+   "R Mac-h / 1M (batch 1)": NaN,
+   "R rows covered %": NaN,
+   "E ms/prompt, batch 1": 87.28350000001228,
+   "E ms/prompt, batch 4": 72.76904175000709,
+   "E ms/prompt, batch 8": 68.67994799999622,
+   "extra weights GB": 0.6870317533612251,
+   "artifact MB": 737.694728,
+   "E mem high-water GB @512": 0.0078125,
+   "E mem high-water GB @2048": 1.06646728515625
+  }
+ ],
+ "cross_check": {
+  "v25b1 full pass (32 layers, eager)": [
+   804.4973754882812,
+   771.5794698750269,
+   451.0
+  ],
+  "v29a (32 layers, eager, hooks)": [
+   645.1416015625,
+   645.2513560625243,
+   359.0
+  ],
+  "v29b PIShield as released": [
+   969.875732421875,
+   786.0102000781233,
+   379.0
+  ]
+ },
+ "eager_over_sdpa": {
+  "32": 0.9499742439375515,
+  "64": 0.9358269514341914,
+  "128": 0.9619016477041723,
+  "256": 0.951221584968733,
+  "512": 0.8674215340429869,
+  "1024": 0.8337835566372934
+ },
+ "energy": null,
+ "median_data_tokens": 338.0,
+ "mac": {
+  "chip": "Apple M5",
+  "memory_gb": 24.0,
+  "macos": "27.2.1",
+  "gpu_cores": "10"
+ },
+ "note_no_dollars": "No cloud-dollar estimate. Every timing here is one Apple-silicon laptop (MPS, float16, batch <= 8, no KV-cache reuse). A GPU server's cost per prompt depends on the accelerator, the batch size, fused kernels (FlashAttention, paged KV), utilisation and the price contract, none of which was measured; converting Mac-seconds to dollars would invent precision. The hardware-independent comparison is the GFLOPs column, and the Mac-hours column compares the detectors on the same machine."
+}

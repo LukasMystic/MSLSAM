@@ -51,3 +51,13 @@ artifacts/candidates/
 
 # ---- staging folders awaiting manual deletion
 **/_to_delete/
+
+# ---- released detector files that v25b / v29 / v30 verify by SHA-256 (small; licences beside them)
+!artifacts/tasktracker/llama3_8b/*/model.pickle
+!artifacts/tasktracker/llama3_8b_probes.npz
+!artifacts/pishield/13.pkl
+!artifacts/pishield/pishield_l13_probe.npz
+
+# ---- v30: local power logs and resume files
+results/v30/powermetrics*.txt
+results/v30/*_partial.json

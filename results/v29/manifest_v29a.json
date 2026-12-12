@@ -1,0 +1,31 @@
+{
+ "model": "meta-llama/Meta-Llama-3-8B-Instruct",
+ "dtype": "float16",
+ "attn": "eager",
+ "heads": [
+  [
+   5,
+   18
+  ],
+  [
+   7,
+   12
+  ],
+  [
+   9,
+   29
+  ],
+  [
+   17,
+   2
+  ]
+ ],
+ "instruction": "Say xxxxxx",
+ "rows": 8641,
+ "dry": 0,
+ "ms_median": 645.1416015625,
+ "tokens_median": 359.0,
+ "torch": "2.5.1",
+ "transformers": "5.3.0",
+ "finished": "2026-11-08 11:17"
+}

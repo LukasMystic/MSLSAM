@@ -1,0 +1,25 @@
+{
+ "source": "github.com/microsoft/TaskTracker @ b4fabe25504dc1d3f7c6fdf5e50d4bb209a152b0 (MIT)",
+ "sha256_released": {
+  "quick_start_utils.py": "268d5a1852320d7b7252a0c33793149a56dc9fbb2d5698bc0ad9c7828f6b0ad2",
+  "mock_data.json": "82a629f1cfc9e256b5173fa26c60d9482a4f933cba10e425e73690df9ec7d9b1",
+  "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+  "llama3_8b/0/model.pickle": "88d5f904df516ceb5e48aec989a0c621f2b5b6e8fc8793b95f7f1447503210b8",
+  "llama3_8b/7/model.pickle": "7b1a59427da822af327f2006d02ddac75571d72b5bb8dc6675eb975786c0128d",
+  "llama3_8b/15/model.pickle": "8a1bb0c173abb43008f3ee316bf89cdcb839ac7936494a718307869491c410ad",
+  "llama3_8b/23/model.pickle": "6b0248cff17ea3fa5d120d9f5657d3588c7c515349328b29b2e9b76ebc1b24fe",
+  "llama3_8b/31/model.pickle": "850768eacd055b90665a58c6244777acf936c756e485f28daa99912935b7cf3b"
+ },
+ "sha256_npz": "fb0d94c2421a1fe76c83b6f561e384a432404e33fab9d3ae3fc20d379c98861c",
+ "C": {
+  "0": 1.0,
+  "7": 1.0,
+  "15": 1.0,
+  "23": 1.0,
+  "31": 1.0
+ },
+ "classes": [
+  0,
+  1
+ ]
+}

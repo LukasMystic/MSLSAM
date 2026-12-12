@@ -1,12 +1,39 @@
 # 25 — MSLSAM v25b (head-to-head against the RELEASED TaskTracker)
 
-**Status:** ⏸ BUILT 2026-10-19, NOT RUN. **The pre-registration below was written before any v25b number existed.**
+**Status:** ✅ BUILT 2026-10-19; **REBUILT 2026-10-27**; **AMENDED 2026-11-14** (eager attention, below); **RUN 2026-11-14/15** (result in the run log). **The pre-registration
+below was written on 2026-10-19, before any v25b number existed. Neither the rebuild nor the amendment changed it.**
 
-Both notebooks passed a dry run in the cloud workspace on a tiny random Llama, a mock tokenizer and random 64-dim stand-in probes. The dry
-run covered:
-- every fidelity check
-- resume after a killed run (29 of 40 shards done, then completed)
-- assembly, scoring, the I1 reproduction of v25, selection, verdicts, the figure and the outputs
+## Amendment (2026-11-14, before any v25b number): eager attention
+- **What happened:** the first run (13–14 Nov) used fused (sdpa) attention, the transformers default. On MPS with torch 2.5.1, memory
+  outside PyTorch's own allocator grew with every new prompt length (13 GB of "other allocations" at the crash). The Mac swapped: one
+  shard's median was 20 s per pass instead of about 0.6 s. The run then stopped with "MPS backend out of memory", after 5 primary and
+  5 full shards. v29b (sdpa) showed the same slow-downs; v29a (eager) did not.
+- **Change:** v25b1 now loads the model with **eager** attention. Eager and fused attention compute the same function and differ only in
+  float16 rounding. The rows, prompts, probes, conventions, selection rule and verdict rules are unchanged. No v25b score had been
+  computed when this was decided.
+- **No mixing:** the 10 shards from the sdpa run are moved aside automatically (`representation_cache/v25b/shards_set_aside_*`) and are
+  not used, so every row comes from one kernel. Each new shard records its attention kernel.
+- **Clean stops:** v25b1 also stops cleanly if device memory passes 20 GB, so a kernel restart resumes it instead of swapping.
+- The first run's printed log is kept in `code/v25b1_run1_sdpa_oom.ipynb`.
+
+## Rebuild note (2026-10-27)
+- **What happened:** the 2026-10-19 notebooks were built and dry-run in a cloud session, but never reached this folder (EXPERIMENTS.md:
+  "notebooks not on disk").
+- **What changed:** for the regional-comparison study (v25b → v29 → v30) they were rebuilt from this pre-registration. Everything that decides
+  a number now lives once in `v29lib.py`, beside the notebooks:
+  - the rows in v25's order, checked against `results/v25/all_scores_v25.csv`
+  - v17b's protocol, copied verbatim from v25
+  - the categories
+  - the allow-list unpickler for the released probes
+
+  v29 and v30 use the same file.
+- **What did not change:** the rows, the prompt, the probes, the conventions, the selection rule, the categories, the seeds and the rules
+  below.
+- **Dry run of the rebuilt notebooks** (cloud workspace: a tiny random 32-layer Llama with the real Llama-3 tokenizer, and random stand-in
+  probes of the mock's width). It covered:
+  - fidelity checks F1–F3 (F4 needs the real weights and is only printed in the dry run)
+  - resume after a killed run: a deleted shard was re-extracted bit-identically
+  - assembly, scoring, the I1 reproduction of v25, selection, verdicts, the figure and the outputs
 
 ## Why
 v25 compared MSLSAM with TaskTracker's **probe type**, refit on our training data. It did not compare against **TaskTracker itself**. A
@@ -75,7 +102,7 @@ are extra rates at the same threshold. TaskTracker gets **the same per-family ca
   - Reader FPR, OffTask flag rate and Clean FPR
   - Prompt Guard 2 and ProtectAI
   - **out of the box**: TaskTracker at its own p = 0.5 with no calibration, against B1 at p = 0.5
-  - cost: v25 E's counted FLOPs plus the latency measured here, in float16 at batch 1
+  - cost: v25 E's counted FLOPs plus the latency measured here, in float16 at batch 1 (v30 replaces this with one cost table for every detector)
 
 ## Known limits (written before the run)
 - **Training data favours us.** TaskTracker's probes were trained on its own data (SQuAD-style passages with injected tasks). Ours were
@@ -92,13 +119,32 @@ are extra rates at the same threshold. TaskTracker gets **the same per-family ca
 **Cannot be changed after the run:** the rows, the prompt, the probes, the conventions, the selection rule, the categories, the seeds, the rules.
 
 ## How to run (in this order)
+Beside the notebooks: `v29lib.py` and `artifacts/tasktracker/` (released files, pinned by SHA-256).
+
 | step | notebook | where | time | note |
 |---|---|---|---|---|
 | 1 | **restart the Mac** | | | `sysctl vm.swapusage`: used < 2 GB |
-| 2 | `v25b1_tasktracker_extract.ipynb` | MPS, fresh kernel | ~2–3 h (smoke gate prints the estimate) | resumable per 250 rows; about 1.3 GB on disk, of which the shards are about 0.65 GB and can be deleted after the last cell |
+| 2 | `v25b1_tasktracker_extract.ipynb` | MPS, fresh kernel | ~2–3 h (smoke gate prints the estimate) | eager attention; resumable per 250 rows; if it stops on memory, Kernel → Restart and run all cells again; about 1.3 GB on disk, of which the shards are about 0.65 GB and can be deleted after v25b2 |
 | 3 | Kernel → Restart, `v25b2_tasktracker_compare.ipynb` | CPU | ~5–10 min | the verdict |
 
 If fidelity check 4 stops the run (TaskTracker's own example is not separated), do not set anything: tell Claude.
 
 ## Run log
-_(empty — filled in after the owner's runs)_
+- **2026-11-13/14, run 1 (sdpa attention):** stopped by "MPS backend out of memory" after primary shards 9000–9004 and full shards
+  0000–0004. The Mac swapped (shard 0002: median 20 s per pass). These shards are set aside and not used; see the amendment above.
+- **2026-11-14/15, run 2 (eager attention; used):** v25b1 extracted 8,641 full and 1,011 primary passes. v25b2 ran on 2026-11-15 at 01:22.
+  - **Checks:** I1 passed (max diff 0). TT\* = layer 15 (development pooled ASR 14.71; layers 0/7/23/31: 85.8 / 22.7 / 20.5 / 26.7).
+  - **Fresh pooled ASR** at each family's 10% FPR: **B1 L12 5.48 · ENS0 7.48 · A0 12.28 · TaskTracker TT\* 23.23.**
+  - **Q1 (B1 L12 vs TT\*): BEATS.** 17.7 points better, with McNemar wins on Sum-TT, Review-TTX, Table-TTX, News-GS and Table-MC and
+    no loss (Sum-BIPIA: no difference).
+  - **Q2 (ENS0 vs TT\*): MIXED in 5 of 5 seeds.** About 15 points better pooled, but a McNemar loss on Sum-BIPIA.
+  - **Q3 (A0 vs TT\*): BEATS in 4 of 5 seeds** (seed 0: MIXED).
+  - **Descriptive:**
+    - Q1 is BEATS against every TaskTracker layer in both conventions.
+    - Out of the box (p ≥ 0.5, no calibration), on the fresh families:
+
+      | | ASR | Clean FPR | Reader FPR |
+      |---|---|---|---|
+      | TaskTracker | 6.6 | 57.5 | 86.7 |
+      | B1 L12 | 7.1 | 17.1 | 31.4 |
+    - The cost of TaskTracker's two passes is in v30.

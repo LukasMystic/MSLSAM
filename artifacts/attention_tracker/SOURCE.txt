@@ -1,0 +1,2 @@
+Attention Tracker (Hung et al., NAACL 2025 Findings), https://github.com/khhung-906/Attention-Tracker, commit d92bf089b2eeddd9a1edd4e893c57ef12d8693eb
+Licence: CC BY-NC 4.0 (stated in the repository README). Files copied unchanged for non-commercial research use.

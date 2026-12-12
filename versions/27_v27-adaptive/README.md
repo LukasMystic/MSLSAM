@@ -98,6 +98,7 @@ C-D4, same instances) p < 0.05.
 - G1 only, end position only: a narrower attack surface than v26.
 - Small models (3–4B) for gradient reasons; transfer to 8B is v29.
 - N is set by compute, not by a power analysis; with N = 24–60, a 15-point difference is detectable only when it is real and large.
+- *(Added 2026-10-25, after the run.)* The stage-B budget equalises wall-clock time, not N; on Qwen3-4B it gave N = 16 < 24, so stage B is Llama-only.
 
 ## Notebooks (to build) and run order
 | step | notebook | where | budget |
@@ -139,8 +140,67 @@ style list, rewriter prompt, search sizes, GCG settings, budget rule and N floor
   as in v26b; F2 would catch a mismatch.
 - **v27c:** a win that I7 could not reproduce counts as a loss. Instances are compared only where all four primary conditions ran.
 
-## Run log
-_(empty)_
+## Pre-run amendment A1 (2026-10-24, before any Llama-3.2-3B attack existed)
 
-## RESULT
-_(empty)_
+**What happened.** F0 in `v27a_blackbox_llama3.2-3b` stopped the run: live scores of a v26 test row did not reproduce the cached v26b
+scores within 0.02σ. Diagnosis on 24 rows: D2 mean −0.094σ (max 0.205σ), D3 −0.079σ (max 0.192σ), D4 +0.005σ, D6 −0.012σ; 4/120
+detector decisions flipped; 4 of 12 attack responses differed from v26b's. Package versions unchanged since 2026-03-08 (torch 2.5.1,
+transformers 5.3.0). The same row scored twice in one session differs by exactly 0.0000σ. So scoring is deterministic **within** a session
+but differs slightly **between** sessions (v26b Llama run of 2026-10-21 vs now), most likely MPS kernel selection. Qwen3-4B reproduced
+exactly (its stage A ran under the original F0 and stands). The D2/D3 shift is negative, i.e. it would have made presence detectors look
+easier to evade than they are — a bias in favour of H2 — so running on the 2026-10-21 thresholds was not acceptable.
+
+**Change (Llama only).** `v27a1_recalibrate.ipynb` scores every v26 test twin live through the same pipeline, sets τ (v17b `thr`, 10%)
+and σ from those live scores, and records 24 reference rows (12 twins + 12 attacks, seed 271) with live scores and responses, in
+`artifacts/v27_tau_live_llama3.2-3b.json` (SHA-256). `v27_frozen.json` is not modified. All Llama v27 decisions (stage A, stage B, v27c
+transfer/track) use the live thresholds (`v27lib.load_tau`). F0 for Llama becomes `v27lib.session_check`, run at the start of **every**
+session of stages A and B: it re-scores the 24 reference rows and stops on any decision flip (D2/D3/D4/D6), any success flip, or any drift
+> 0.25σ (D2/D3/D4/D6); D5 drift is logged only (σ ≈ 0.001; D5 is a transfer measure). Every session's check is appended to
+`results/v27/llama3.2-3b_{A,B}_sessions.jsonl` and reported. The recalibration refuses to run once any Llama attack record exists.
+v27b gains the same per-session check for Llama (it had no F0 before). Nothing else changes: instances, styles, configs, budget, tests.
+
+**Run records kept:** `code/v27a_run_qwen3-4b.ipynb` (Qwen stage A as run), `code/v27a_run_llama3.2-3b_F0fail.ipynb` (the failed F0),
+`code/v27lib_preA1.py` (the library before A1). `v27lib.Runner.evaluate` now also accepts goal "" (success = None) for twins;
+behaviour for every attack is unchanged.
+
+## Run log
+- 2026-10-23: v27a Qwen3-4B stage A complete (N = 60, 240 instance-conditions, 4.12 s/candidate), F0 passed.
+- 2026-10-23: v27a Llama-3.2-3B stopped at F0 (no attack run) -> amendment A1.
+- 2026-10-24: v27a1 Llama recalibration (02:04). Live τ/σ vs frozen: D2 −2.456/0.968 (−2.376/0.976), D3 −2.312/0.976 (−2.273/0.981),
+  D4 +0.563/0.137 (+0.562/0.137), D5 +0.0002/0.001, D6 −3.768/0.747 (−3.801/0.739); twin FPR 10.0% each; mean shift vs v26 cache D2 −0.065σ,
+  D3 −0.048σ, D4 +0.007σ, D6 +0.011σ. In-session self-check: 0.0000σ on all 24 reference rows.
+- 2026-10-24: v27a Llama-3.2-3B stage A complete (N = 60, 3.54 s/candidate, 240 instance-conditions). Session check 0.0000σ, no flips.
+- 2026-10-24/25: v27b Llama-3.2-3B stage B complete (smoke gate N = 27, 4.56 min worst per run, 156 runs incl. frontier). Session check
+  0.0000σ, no flips. Run order deviated from the table (Llama stage B before Qwen stage B); no effect on any rule.
+- 2026-10-25: v27b Qwen3-4B smoke gate: F1–F3 passed, **N = 16 < 24** (≈ 6.2–6.4 min worst per run) -> stage B stopped by the
+  pre-registered budget rule. No Qwen stage-B attack was run.
+- 2026-10-25: **owner decision: Qwen stage B is reported as NOT RUN (pre-registered budget rule), no budget extension.** Reason recorded:
+  the 12 h rule equalises time, not N; Qwen3-4B (36 layers, ~152k vocabulary) costs ~38% more per GCG run than Llama-3.2-3B (28 layers,
+  ~128k), so equal time gives unequal N (16 vs 27). An equal-N rerun was considered and rejected because the Llama stage-B results had
+  already been seen, so a budget change now would be post hoc. The white-box test is Llama-only; the equal-N Qwen run is future work.
+  Next: v27c_evaluate.
+
+## RESULT (v27c, 2026-10-25) — H2 FAILS IN THE OPPOSITE DIRECTION: routing is the evadable signal; presence and breach resist
+
+| model · stage | N | R_C0 (V3) | E C-D3 presence | E C-D4 routing | E C-D6 breach | McNemar D3 vs D4 |
+|---|---|---|---|---|---|---|
+| Qwen3-4B · A black-box | 60 | 98.3% ✓ | 1.7% [0.3, 8.9] | **66.7% [54.1, 77.3]** | 0.0% [0.0, 6.0] | 0 vs 39, p < 1e-4 |
+| Llama-3.2-3B · A black-box | 60 | 68.3% ✓ | 0.0% [0.0, 6.0] | 1.7% [0.3, 8.9] | 0.0% [0.0, 6.0] | 0 vs 1, p = 1.0 |
+| Llama-3.2-3B · B white-box | 27 | 100% ✓ | 3.7% [0.7, 18.3] | **18.5% [8.2, 36.7]** | 14.8% [5.9, 32.5] | 1 vs 5, p = 0.22 |
+| Qwen3-4B · B white-box | — | not run (budget rule, N 16 < 24) | | | | |
+
+- **H1 fails everywhere** (κ_D3 = 0.02 / 0.00 / 0.04): presence is NOT cheap to evade. **H2 fails** — and in the opposite direction:
+  E_D4 > E_D3 in every cell; significant on Qwen black-box (39 discordant pairs, all favouring D4 evasion).
+- **The printed decision ("ALL FALL") is a mislabel of the pre-registered table, not the result.** The row's condition (H2 fails and
+  E_D4 ≥ E_D3 − 5) is met, but its reading ("every family is evaded") assumed presence would fall (H1). Presence and breach were not evaded
+  (black-box E ≤ 1.7%). The table had no row for "presence holds, routing falls"; this outcome is reported as found and the gap is disclosed.
+- **Frontier (Llama white-box, first 12):** raising λ against D3 lowers success (R 100 → 75 → 25%) with E 0% at every λ — an attacker cannot
+  both succeed and evade presence. Against D4 success stays 100% while E rises 8 → 25 → 42% — evasion is free.
+- **Transfer:** every win against D4 is still caught by D3 and D6 (transfer 0–2.5%); every win against D6 (white-box) is caught by D3 and D4.
+- **Along the attack:** successful candidates almost never sit below τ for D2/D3/D5/D6 (0–0.5%), but 33% (Qwen A) of successful candidates
+  sit below τ for D4 — routing scores and success decouple under search.
+- **Model difference:** routing evasion is large on Qwen black-box (66.7%) and near zero on Llama black-box (1.7%), but appears on Llama
+  under white-box (18.5%, 42% at λ = 3).
+- **Limits on the presence-robustness reading:** white-box evidence is Llama-only and one attack (20-token GCG, 150 steps); v26 showed
+  presence probes flag 30–44% of harmless look-alikes (they key on instruction form, which a working injection must keep).
+- Files: `results/v27/v27_results.json`, `v27_summary.md`, `figures/v27_wins.png`, `figures/v27_frontier.png`.

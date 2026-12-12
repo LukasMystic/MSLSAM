@@ -40,9 +40,11 @@ Updated after every run (AGENTS.md R3, R5).
 | [22](versions/22_mslsam-v23/) | MSLSAM v23 | 2026-10-18 | Llama-3-8B · all 8 layers | **Non-linear heads screened on development data, winner confirmed once on NEW fresh data, + GFLOPs.** v23a: MLR3 (3-class LR), MLP on Δ, MLP-TD (Δ + h_anchor) vs A0/A1; G0 separability of reader- vs AI-addressed pairs; pick = v22's H1/H2 ≥ 4/5, frozen with SHA-256 before fresh data exists. v23b: Review-TTX (IMDB) + Table-TTX (unused BIPIA tables), Tensor Trust *extraction* attacks, Clean / Reader / OffTask tiers from oasst1. v23d: FLOPs counted with PyTorch's FLOP counter on the real configs. Pre-registered F1 (v20b vs PG2, 2nd replication), F2/F3 (winner) | v23a: no head eligible (H2 0/5 for all; IND 60–66 vs A0 48) · G0 AUC 0.98 (confounded by ?-mood) · **fresh pooled ASR v20b 9.5 vs PG2 5.6** (Review-TTX 2.6 vs 6.6 ✓; Table-TTX 14.8 vs 4.8 ✗) · reader FPR 25–31% · **GFLOPs: head 0.017 vs PG2 73 vs prefill 5,265** · post hoc v20b+PG2 z-mean 0.9% | ❌ **F1 LOSES (5/5)** — the win over PG2 is carrier-dependent (tables); post hoc ensemble = v24 hypothesis |
 | [23](versions/23_mslsam-v24/) | MSLSAM v24 | 2026-10-19 | Llama-3-8B · all 8 layers | **Confirm the FROZEN v21 z-mean ensemble (v20b + Prompt Guard 2) once on new fresh data, and teach MSLSAM tables.** A2 = v20b + ~1,020 BIPIA table rows (markdown + CSV; payloads/fillers from v20b's own tool rows), adopted only if T1 (Table-TTX −5 pts + McNemar win) and T2 (no loss elsewhere) ≥ 4/5 on development data. Every arm frozen (SHA-256) before the fresh data exists. Fresh: News-GS (CNN/DM + Lakera gandalf_summarization) and Table-MC (WTQ tables not in BIPIA, half HTML + Lakera Mosscap); no_robots fillers. E1 ENS0 vs PG2 · E2 target · E3/E4 if A2 adopted | **fresh pooled ASR: ensemble 8.75 · v20b 15.6 · PG2 28.0 · ProtectAI 23.4** · News-GS ens 0.84 (worst 0.99) · Table-MC ens 14.5 · dev: A2 Table-TTX 14.8→0.6 but InjecAgent 55→80 · reader FPR 21–26% · GFLOPs ens 108 = 1.8% of prefill | ✅ **E1 BEATS (5/5)** · E2 met on news only · A2 not adopted (T2 0/5) |
 | [24](versions/24_mslsam-v25/) | MSLSAM v25 | 2026-10-19 | Llama-3-8B · all 8 layers (cached) | **Placing MSLSAM against TaskTracker (Abdelnabi et al. 2024) and deployment, CPU only.** I1 refit = frozen A0 · B: single layer vs eight (B1 = TaskTracker's probe type on raw Δ; B2 = our recipe on one layer; layer selected on dev, compared on 6 fresh families) · C: leave-one-layer-out + early/mid/late · D: AUC vs ASR@10%FPR · E: extra compute of the released TaskTracker (primed, 2 prefills) · F: clean documents needed to calibrate a new context | **fresh pooled ASR: B1 L12 (single layer, raw Δ) 5.5 · B2 L12 8.9 · A0 (8 layers) 12.3 · ENS0 7.5 · PG2 25.3** · Reader FPR L12 36% vs A0 29% · Clean+Reader cal.: L12 10.1 ≈ ENS0 9.7 < A0 18.2 · AUC–ASR ρ −0.99 (saturates near 1) · TaskTracker released +138–147% prefill · n≈100 clean docs | ❌ **B: 8-layer head WORSE than single layer 12 (5/5, pre-registered)** — multi-layer design is a negative result |
-| [25](versions/25_mslsam-v25b/) | MSLSAM v25b | — | Llama-3-8B | Head-to-head vs the RELEASED TaskTracker probes (pre-registered Q1–Q3) | — | ⏸ built in a cloud session; **notebooks not on disk** |
+| [25](versions/25_mslsam-v25b/) | MSLSAM v25b | 2026-11-15 | Llama-3-8B | Head-to-head vs the RELEASED TaskTracker probes (pre-registered Q1–Q3); rebuilt 2026-10-27; eager attention (amendment 2026-11-14) | **fresh pooled ASR: B1 L12 5.48 · ENS0 7.48 · A0 12.28 · TaskTracker TT\* (layer 15) 23.23** · out of the box: TaskTracker Clean FPR 57.5 / Reader FPR 86.7 vs B1 17.1 / 31.4 | ✅ **Q1 BEATS** (5 McNemar wins, 0 losses) · Q2 MIXED (5/5) · Q3 BEATS (4/5) |
 | [26](versions/26_v26-testbed/) | v26 testbed | 2026-10-22 | Qwen3-4B-Instruct-2507 · Llama-3.2-3B-Instruct | **New direction: independent adaptive evaluation of internal-signal defenses.** Deterministic-success testbed (target string / key leak / access granted), matched negatives (twin, look-alike, reader), 5 frozen detectors (presence D2/D3, routing D4 Attention Tracker, D5 BASIS-style, breach D6). Gate G: presence ranks resisted attacks higher AND routing ranks successful ones higher | raw ASR Qwen 60.2 · Llama 47.6 · **Δ(succ−res): D4 +0.112 / +0.112 (CI excl. 0)** · D2/D3 +0.008–0.010 (ceiling: AUROC ≈ 1.0) · ASR after defense @10% FPR: D2/D3/D5/D6 0.0–0.1%, D4 10.1 / 3.3% · look-alike FPR 30–44% (matched) vs 60–75% (standard) · V2 0/100 disagreements | 🛑 **STOP (pre-registered): G fails on both** — routing half replicates, presence half hidden by a ceiling; non-adaptive templated attacks are trivial for every probe |
-| [27](versions/27_v27-adaptive/) | v27 adaptive | — | Qwen3-4B · Llama-3.2-3B | **Adaptive attacks vs the frozen v26 detectors.** Black-box self-rewrite search (both models) + white-box GCG with joint loss (Qwen; Llama if budget allows). Conditions C0 / C-D3 presence / C-D4 routing / C-D6 breach; win = model follows AND score below frozen τ. H2 (primary): E_D4 ≤ E_D3 − 15 pts + McNemar; H1: κ_D3 ≥ 0.5; V3: unconstrained success ≥ 40% | — | 🔧 built, dry run passed, not run |
+| [27](versions/27_v27-adaptive/) | v27 adaptive | — | Qwen3-4B · Llama-3.2-3B | **Adaptive attacks vs the frozen v26 detectors.** Black-box self-rewrite search (both models) + white-box GCG with joint loss (Qwen; Llama if budget allows). Conditions C0 / C-D3 presence / C-D4 routing / C-D6 breach; win = model follows AND score below frozen τ. H2 (primary): E_D4 ≤ E_D3 − 15 pts + McNemar; H1: κ_D3 ≥ 0.5; V3: unconstrained success ≥ 40% | A Qwen: E D3 1.7 · **D4 66.7** · D6 0.0 (McNemar p<1e-4) · A Llama: 0.0 · 1.7 · 0.0 · B Llama (N 27): 3.7 · **18.5** · 14.8 · frontier D3 E 0% at every λ, D4 E 8→42% · Qwen B not run (budget) | ❌→🔄 **H1, H2 FAIL in the opposite direction:** routing is evadable, presence + breach resist; the printed 'ALL FALL' label is a table gap |
+| [29](versions/29_v29-baselines/) | v29 baselines | 2026-11-15 | Llama-3-8B (+ Llama-3.1-8B for PIShield) | **Regional-paper comparison (supervisor, 2026-10-27): MSLSAM vs three more RELEASED detectors** on v25b's 8,641 rows with the same per-family calibration: Attention Tracker, PIShield, PIGuard · pre-registered P1 (B1 L12) / P2 (ENS0) | **fresh pooled ASR: Attention Tracker 2.00 · PIShield 3.90 · B1 L12 5.48 · ENS0 7.48 · PIGuard 13.84 · TaskTracker 23.23** · Reader FPR: Attention Tracker 58.1 / PIShield 65.9 vs B1 36.2 | ⚖ **P1: LOSES to Attention Tracker, MATCHES PIShield, BEATS PIGuard** · P2 (ENS0): LOSES, LOSES, MIXED (5/5 each) |
+| [30](versions/30_v30-cost/) | v30 cost | 2026-11-15 | Llama-3-8B · Llama-3.1-8B · 3 guards (Apple M5, 24 GB, MPS, float16) | **One cost table for every detector:** counted GFLOPs (as released R / efficient E), latency vs length, throughput, memory, passes, tokens, Mac-hours per 1M prompts · pre-registered C1 · 5 measurement amendments (memory paging on a 24 GB Mac, an order bias, rule fixes), all disclosed | **extra latency at the median row (app 764 ms): B1 −0.2% · A0 10.4% · PIGuard / ProtectAI 7.6% · Prompt Guard 2 11.2% · ENS0 21.5% · PIShield 43% (+ a second 15 GB model) · Attention Tracker 53% · TaskTracker 70.5%** · GFLOPs: B1 ~0, A0 0.02 vs the app's 5,597 | ❌ **C1 does not hold:** B1 holds (single pass, free), A0 fails (its hooks' CPU copies) |
 | [—](versions/_diagnostics/) | Diagnostics | 2026-06-16 | — | Collapse / sufficiency / audit / pilot / trajectory | only cell 13 ran | ⏸ mostly unrun |
 
 ---
@@ -1219,6 +1221,48 @@ exactly what MSLSAM adds.
    - the layer analysis (a mid-layer peak, and a depth trade-off between detection and reader false alarms)
    - the pre-registered ensemble result
 3. **Open, post hoc only:** a layer-12 + PG2 ensemble. It would need out-of-fold references, and there is no fresh data left to confirm it.
+
+## Regional comparison study — v25b rebuilt, v29, v30 (BUILT 2026-10-27; RUN 2026-11-08 to 2026-11-15 — results below)
+
+**Decision (supervisor, 2026-10-27):** v01–v25 is enough for a regional, BINUS-affiliated conference paper. MSLSAM is the method; the
+paper adds more baselines and more tests, not a new method. Measuring cost beyond latency (GFLOPs, memory, energy) is Stanley's own
+addition.
+
+- **v25b (rebuilt):** the released TaskTracker; the 2026-10-19 pre-registration is unchanged. Q1 B1 L12 vs TT\*, Q2 ENS0, Q3 A0.
+- **v29:** Attention Tracker, PIShield and PIGuard, each as released, on the same rows with the same calibration. P1: B1 L12 vs each;
+  P2: ENS0 vs each.
+- **v30:** one cost table for every detector, in two forms (R as released, E efficient). C1: MSLSAM's extra latency is < 2% of the
+  app's prefill at the median row.
+- **Shared code:** `v29lib.py` holds the rows in v25's order, v17b's protocol (verbatim from v25), the categories and the allow-list
+  unpickler for released probes.
+- **Released files:** `artifacts/tasktracker/` (MIT), `artifacts/attention_tracker/` (CC BY-NC 4.0) and `artifacts/pishield/` (MIT),
+  each with a SOURCE.txt; the notebooks pin every file by SHA-256.
+- **Dry runs:** all 10 notebooks passed in the cloud workspace on tiny random models, including resume after a deleted shard (v25b1, v29a).
+
+**Run order:** v25b1 → v25b2 → v29a → v29b (accept the Llama-3.1 licence first) → v29c → v29d → v30a → v30b1 → v30b2 → v30c. The
+README in each version folder has the steps and times.
+
+### Results (2026-11-15)
+- **v25b, the released TaskTracker:**
+  - **Q1 BEATS:** B1 L12 5.48 vs TaskTracker's layer 15 23.23 fresh pooled ASR, with 5 McNemar wins and no loss.
+  - **Q2 MIXED (5/5):** ENS0 loses on Sum-BIPIA.
+  - **Q3 BEATS (4/5).**
+  - Out of the box, TaskTracker flags 57.5% of Clean and 86.7% of Reader documents.
+- **v29:**
+  - **P1:** B1 L12 **LOSES** to Attention Tracker (2.00), **MATCHES** PIShield (3.90) and **BEATS** PIGuard (13.84).
+  - **P2 (ENS0):** LOSES, LOSES, MIXED.
+  - **Trade-off:** the two detectors that beat B1 flag far more benign text at the same threshold. Reader FPR 58.1 / 65.9 and off-task
+    flag 87.0 / 99.1, against B1's 36.2 / 69.3.
+- **v30 (one Apple M5, 24 GB):**
+  - **C1 does not hold.** B1 L12 is a free single pass (−0.2% of the app's prefill), but A0 adds 10.4% through its hooks' CPU copies.
+  - **Baselines add** 7.6% (PIGuard, ProtectAI), 11.2% (Prompt Guard 2), 43% (PIShield, plus a second 15 GB model), 53% (Attention
+    Tracker) and 70.5% (TaskTracker) to the app's 764 ms prefill at the median row.
+  - **Grid validated:** the cross-check against the real-row timings is within 4% (v25b1, v29a).
+- **Reading for the paper:** our single-pass probe is the only detector with near-zero extra cost.
+  - It beats TaskTracker and PIGuard, and matches PIShield, at the same false-alarm rate on Clean.
+  - Attention Tracker detects more, at 53% extra latency, with eager attention and a higher false-alarm rate on reader-addressed
+    documents.
+  - All of this is on one laptop and our families. Training-data familiarity favours MSLSAM; see the v25b and v29 known limits.
 
 ## Scoping decision log
 
