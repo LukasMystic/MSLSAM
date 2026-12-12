@@ -2,6 +2,7 @@
 
 Undergraduate thesis research (Skripsi), Computer Science, BINUS University Malang, 2026.
 **Authors:** Stanley Pratama Teguh, Kezia Karen Amelia.
+**Supervisor:** Elizabeth Paskahlia Gunawan, S.Kom., M.Cs.
 
 ## What this is
 - **v01–v25:** MSLSAM, a lightweight detector that reads an LLM's own hidden states (Llama-3-8B-Instruct) during the forward pass the
